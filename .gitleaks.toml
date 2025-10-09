@@ -1,0 +1,8 @@
+# Minimal gitleaks config to avoid false positives in demo
+[allowlist]
+  description = "allow non-secret demo patterns"
+  regexes = [
+    "example\.com",
+    "birthday-bot@example\.com",
+  ]
+

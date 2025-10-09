@@ -1,0 +1,11 @@
+# <type>(<scope>): <subject>
+
+# types: feat | fix | docs | refactor | perf | test | ci | build | chore | revert
+# scope: api | ui | infra | docs | data | demo
+# subject: 简要说明（不超过 72 字符）
+
+# body: 详细说明变更的动机、方案与影响（可选）
+
+# footer: 关联 issue、BREAKING CHANGE 等（可选）
+# BREAKING CHANGE: 描述不兼容变更与迁移指引
+
