@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  birthday-detective:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: birthday-detective
+    ports:
+      - "8080:8080"
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080')"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - birthday-network
+    labels:
+      - "com.birthday.service=frontend"
+      - "com.birthday.version=1.0.0"
+
+networks:
+  birthday-network:
+    driver: bridge
+

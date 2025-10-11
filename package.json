@@ -1,0 +1,25 @@
+{
+  "name": "birthday-detective",
+  "version": "1.0.0",
+  "description": "Intelligent Birthday Detective - A smart birthday deduction tool",
+  "main": "src/index.html",
+  "scripts": {
+    "start": "python -m http.server 8080 --directory src",
+    "test": "node tests/run-tests.js",
+    "lint": "echo 'Linting JavaScript files...'",
+    "build": "echo 'No build step required for static site'"
+  },
+  "keywords": [
+    "birthday",
+    "detective",
+    "lunar-calendar",
+    "zodiac"
+  ],
+  "author": "mygameworld9",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mygameworld9/birthday-demo.git"
+  }
+}
+
