@@ -166,6 +166,20 @@ body {
   min-width: 100px;
 }
 
+/* 日期浮动范围输入 */
+.date-float-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.date-float-group .form-input {
+  flex: 1;
+  min-width: 80px;
+  max-width: 120px;
+}
+
 .separator {
   color: var(--text-secondary);
   font-weight: 500;

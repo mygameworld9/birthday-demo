@@ -125,48 +125,65 @@ class DeductionEngine {
     const possibilities = [];
 
     for (const year of years) {
-      let dateRanges = [];
+      let dateRange = null;
 
-      // 星座筛选
-      if (clues.constellation && clues.constellation !== '不确定') {
-        const range = LunarConverter.getConstellationDateRange(clues.constellation);
-        if (range) {
-          dateRanges.push({
-            startMonth: range.startMonth,
-            startDay: range.startDay,
-            endMonth: range.endMonth,
-            endDay: range.endDay,
-            reason: `星座：${clues.constellation}`
-          });
-        }
+      // 优先级：具体日期 > 公历月份 > 星座
+      // 具体日期（带浮动范围）
+      if (clues.solarDay && clues.solarDay !== 0) {
+        const floatDays = clues.solarDayFloat || 0;
+        const month = clues.solarMonth || 1;
+        const daysInMonth = this._getDaysInMonth(year, month);
+        
+        const startDay = Math.max(1, clues.solarDay - floatDays);
+        const endDay = Math.min(daysInMonth, clues.solarDay + floatDays);
+        
+        dateRange = {
+          startMonth: month,
+          startDay: startDay,
+          endMonth: month,
+          endDay: endDay,
+          reason: floatDays > 0 
+            ? `公历 ${month}月${clues.solarDay}日 上下${floatDays}天`
+            : `公历 ${month}月${clues.solarDay}日`
+        };
       }
-
-      // 公历月份筛选
-      if (clues.solarMonth && clues.solarMonth !== 0) {
-        dateRanges.push({
+      // 公历月份筛选（优先于星座）
+      else if (clues.solarMonth && clues.solarMonth !== 0) {
+        dateRange = {
           startMonth: clues.solarMonth,
           startDay: 1,
           endMonth: clues.solarMonth,
           endDay: this._getDaysInMonth(year, clues.solarMonth),
           reason: `公历月份：${clues.solarMonth}月`
-        });
+        };
+      }
+      // 星座筛选
+      else if (clues.constellation && clues.constellation !== '不确定') {
+        const range = LunarConverter.getConstellationDateRange(clues.constellation);
+        if (range) {
+          dateRange = {
+            startMonth: range.startMonth,
+            startDay: range.startDay,
+            endMonth: range.endMonth,
+            endDay: range.endDay,
+            reason: `星座：${clues.constellation}`
+          };
+        }
       }
 
       // 如果没有精细线索，添加全年范围
-      if (dateRanges.length === 0) {
-        dateRanges.push({
+      if (!dateRange) {
+        dateRange = {
           startMonth: 1,
           startDay: 1,
           endMonth: 12,
           endDay: 31,
           reason: '全年'
-        });
+        };
       }
 
       // 生成可能性
-      for (const range of dateRanges) {
-        possibilities.push(this._createPossibility(year, range));
-      }
+      possibilities.push(this._createPossibility(year, dateRange));
     }
 
     return possibilities;
@@ -184,47 +201,64 @@ class DeductionEngine {
     const possibilities = [];
 
     for (const year of years) {
-      let lunarDateRanges = [];
+      let lunarDateRange = null;
 
-      // 农历月份筛选
-      if (clues.lunarMonth && clues.lunarMonth !== 0) {
-        lunarDateRanges.push({
-          month: clues.lunarMonth,
-          startDay: 1,
-          endDay: 30, // 简化：假设农历月最多 30 天
-          reason: `农历月份：${LunarConverter.getLunarMonthName(clues.lunarMonth)}`
-        });
+      // 优先级：具体日期 > 农历节日 > 农历月份
+      // 具体农历日期（带浮动范围）
+      if (clues.lunarDay && clues.lunarDay !== 0) {
+        const floatDays = clues.lunarDayFloat || 0;
+        const month = clues.lunarMonth || 1;
+        
+        const startDay = Math.max(1, clues.lunarDay - floatDays);
+        const endDay = Math.min(30, clues.lunarDay + floatDays); // 简化：假设农历月最多30天
+        
+        lunarDateRange = {
+          month: month,
+          startDay: startDay,
+          endDay: endDay,
+          reason: floatDays > 0
+            ? `农历 ${LunarConverter.getLunarMonthName(month)}${clues.lunarDay}日 上下${floatDays}天`
+            : `农历 ${LunarConverter.getLunarMonthName(month)}${clues.lunarDay}日`
+        };
       }
-
-      // 农历节日筛选
-      if (clues.lunarFestival && clues.lunarFestival !== '不确定') {
+      // 农历节日筛选（优先于月份）
+      else if (clues.lunarFestival && clues.lunarFestival !== '不确定') {
         const festivalDate = LunarConverter.getFestivalDate(clues.lunarFestival);
         if (festivalDate) {
-          lunarDateRanges.push({
+          lunarDateRange = {
             month: festivalDate.month,
             startDay: festivalDate.day,
             endDay: festivalDate.day,
             reason: `农历节日：${clues.lunarFestival}`
-          });
+          };
         }
       }
+      // 农历月份筛选
+      else if (clues.lunarMonth && clues.lunarMonth !== 0) {
+        lunarDateRange = {
+          month: clues.lunarMonth,
+          startDay: 1,
+          endDay: 30, // 简化：假设农历月最多 30 天
+          reason: `农历月份：${LunarConverter.getLunarMonthName(clues.lunarMonth)}`
+        };
+      }
 
-      // 如果没有精细线索，添加全年范围
-      if (lunarDateRanges.length === 0) {
+      // 如果没有精细线索，添加全年范围（生成12个月的可能性）
+      if (!lunarDateRange) {
         for (let m = 1; m <= 12; m++) {
-          lunarDateRanges.push({
+          const lunarRange = {
             month: m,
             startDay: 1,
             endDay: 30,
             reason: '全年'
-          });
+          };
+          const solarRange = this._lunarRangeToSolarRange(year, lunarRange);
+          possibilities.push(this._createPossibility(year, solarRange, lunarRange));
         }
-      }
-
-      // 生成可能性（农历需转换为公历近似）
-      for (const lunarRange of lunarDateRanges) {
-        const solarRange = this._lunarRangeToSolarRange(year, lunarRange);
-        possibilities.push(this._createPossibility(year, solarRange, lunarRange));
+      } else {
+        // 生成可能性（农历需转换为公历近似）
+        const solarRange = this._lunarRangeToSolarRange(year, lunarDateRange);
+        possibilities.push(this._createPossibility(year, solarRange, lunarDateRange));
       }
     }
 

@@ -133,9 +133,13 @@ function collectClues() {
   if (appState.currentMode === 'solar') {
     clues.constellation = document.getElementById('constellation').value;
     clues.solarMonth = parseInt(document.getElementById('solarMonth').value);
+    clues.solarDay = parseInt(document.getElementById('solarDay').value) || 0;
+    clues.solarDayFloat = parseInt(document.getElementById('solarDayFloat').value) || 0;
   } else if (appState.currentMode === 'lunar') {
     clues.lunarMonth = parseInt(document.getElementById('lunarMonth').value);
     clues.lunarFestival = document.getElementById('lunarFestival').value;
+    clues.lunarDay = parseInt(document.getElementById('lunarDay').value) || 0;
+    clues.lunarDayFloat = parseInt(document.getElementById('lunarDayFloat').value) || 0;
   }
 
   logger.timeEnd('collectClues');
@@ -287,8 +291,12 @@ function handleReset() {
   document.getElementById('zodiac').value = '';
   document.getElementById('constellation').value = '';
   document.getElementById('solarMonth').value = '0';
+  document.getElementById('solarDay').value = '';
+  document.getElementById('solarDayFloat').value = '0';
   document.getElementById('lunarMonth').value = '0';
   document.getElementById('lunarFestival').value = '';
+  document.getElementById('lunarDay').value = '';
+  document.getElementById('lunarDayFloat').value = '0';
 
   // 重置模式为公历
   const solarRadio = document.querySelector('input[name="mode"][value="solar"]');
